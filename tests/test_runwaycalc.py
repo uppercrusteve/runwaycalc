@@ -34,7 +34,9 @@ class RunwayCalcTest(unittest.TestCase):
         self.assertEqual(frac["cash_negative_month"], 4)
         exact = rw.simulate(50000, 0, 0, 10000)
         self.assertEqual(exact["runway_months"], 5.0)
-        self.assertEqual(exact["cash_negative_month"], 6)  # 第 5 月末刚好为 0，第 6 月末转负
+        self.assertEqual(
+            exact["cash_negative_month"], 6
+        )  # 第 5 月末刚好为 0，第 6 月末转负
         one = rw.simulate(10000, 0, 0, 30000, months=1)
         self.assertAlmostEqual(one["runway_months"], 1 / 3, places=9)
         self.assertEqual(one["cash_negative_month"], 1)
@@ -47,8 +49,12 @@ class RunwayCalcTest(unittest.TestCase):
         self.assertAlmostEqual(r["runway_months"], 3.4860787782847567, places=6)
         self.assertEqual(r["cash_negative_month"], 4)
         self.assertEqual(r["breakeven_month"], 20)
-        self.assertAlmostEqual(r["max_cumulative_deficit_before_breakeven"], 339219.922, places=2)
-        self.assertAlmostEqual(r["additional_cash_needed_to_reach_breakeven"], 239219.922, places=2)
+        self.assertAlmostEqual(
+            r["max_cumulative_deficit_before_breakeven"], 339219.922, places=2
+        )
+        self.assertAlmostEqual(
+            r["additional_cash_needed_to_reach_breakeven"], 239219.922, places=2
+        )
         self.assertTrue(r["reached_breakeven_within_horizon"])
 
     def test_breakeven_within_existing_cash_no_extra_needed(self):
@@ -56,7 +62,9 @@ class RunwayCalcTest(unittest.TestCase):
         self.assertIsNone(r["runway_months"])
         self.assertFalse(r["runway_within_horizon"])
         self.assertEqual(r["breakeven_month"], 6)
-        self.assertAlmostEqual(r["max_cumulative_deficit_before_breakeven"], 34001.97, places=2)
+        self.assertAlmostEqual(
+            r["max_cumulative_deficit_before_breakeven"], 34001.97, places=2
+        )
         self.assertEqual(r["additional_cash_needed_to_reach_breakeven"], 0.0)
         self.assertAlmostEqual(r["static_runway_months"], 20.83, places=2)
 
@@ -65,8 +73,12 @@ class RunwayCalcTest(unittest.TestCase):
         self.assertEqual(r["breakeven_month"], 6)
         self.assertAlmostEqual(r["runway_months"], 0.83, places=2)
         self.assertEqual(r["cash_negative_month"], 1)
-        self.assertAlmostEqual(r["max_cumulative_deficit_before_breakeven"], 34001.97, places=2)
-        self.assertAlmostEqual(r["additional_cash_needed_to_reach_breakeven"], 24001.97, places=2)
+        self.assertAlmostEqual(
+            r["max_cumulative_deficit_before_breakeven"], 34001.97, places=2
+        )
+        self.assertAlmostEqual(
+            r["additional_cash_needed_to_reach_breakeven"], 24001.97, places=2
+        )
 
     def test_financing_extends_runway_and_no_financing_scenario(self):
         r = rw.plan(100000, 10000, 10, 30000, 200000, months=60)
@@ -81,8 +93,13 @@ class RunwayCalcTest(unittest.TestCase):
         self.assertEqual(nf["financing"], 0.0)
         self.assertAlmostEqual(nf["runway_months"], 5.8, places=2)
         self.assertEqual(nf["breakeven_month"], 13)
-        self.assertAlmostEqual(nf["additional_cash_needed_to_reach_breakeven"], 46157.16, places=2)
-        self.assertNotIn("no_financing", {s["name"] for s in rw.plan(250000, 30000, 8, 42000)["scenarios"]})
+        self.assertAlmostEqual(
+            nf["additional_cash_needed_to_reach_breakeven"], 46157.16, places=2
+        )
+        self.assertNotIn(
+            "no_financing",
+            {s["name"] for s in rw.plan(250000, 30000, 8, 42000)["scenarios"]},
+        )
 
     def test_profitable_from_month_one(self):
         r = rw.plan(50000, 60000, 5, 50000)
@@ -129,7 +146,16 @@ class RunwayCalcTest(unittest.TestCase):
     def test_scenarios_values_and_names(self):
         r = rw.plan(100000, 20000, 5, 50000, months=24)
         names = [s["name"] for s in r["scenarios"]]
-        self.assertEqual(names, ["base", "growth_down_5pp", "revenue_down_10pct", "expenses_up_10pct", "downside_combo"])
+        self.assertEqual(
+            names,
+            [
+                "base",
+                "growth_down_5pp",
+                "revenue_down_10pct",
+                "expenses_up_10pct",
+                "downside_combo",
+            ],
+        )
         sc = {s["name"]: s for s in r["scenarios"]}
         self.assertEqual(sc["base"]["runway_months"], 3.49)
         self.assertEqual(sc["base"]["breakeven_month"], 20)
@@ -144,7 +170,16 @@ class RunwayCalcTest(unittest.TestCase):
         self.assertEqual(sc["downside_combo"]["first_month_net_burn"], 37000.0)
 
     def test_custom_shocks_and_shock_validation(self):
-        r = rw.plan(100000, 20000, 10, 50000, months=24, shock_growth_pp=2, shock_revenue_pct=20, shock_expenses_pct=25)
+        r = rw.plan(
+            100000,
+            20000,
+            10,
+            50000,
+            months=24,
+            shock_growth_pp=2,
+            shock_revenue_pct=20,
+            shock_expenses_pct=25,
+        )
         names = [s["name"] for s in r["scenarios"]]
         self.assertIn("growth_down_2pp", names)
         self.assertIn("revenue_down_20pct", names)
@@ -153,21 +188,36 @@ class RunwayCalcTest(unittest.TestCase):
         self.assertEqual(sc["growth_down_2pp"]["growth_pct"], 8)
         self.assertEqual(sc["revenue_down_20pct"]["revenue"], 16000)
         self.assertEqual(sc["expenses_up_25pct"]["expenses"], 62500)
-        for bad in ({"shock_growth_pp": -1}, {"shock_revenue_pct": -0.1}, {"shock_expenses_pct": float("nan")}):
+        for bad in (
+            {"shock_growth_pp": -1},
+            {"shock_revenue_pct": -0.1},
+            {"shock_expenses_pct": float("nan")},
+        ):
             with self.assertRaises(rw.InputError, msg=bad):
                 rw.scenarios(100000, 20000, 10, 50000, **bad)
         with self.assertRaises(rw.InputError):
-            rw.scenarios(100000, 20000, 5, 50000, shock_growth_pp=105)  # 5 - 105 <= -100
-        ok = rw.scenarios(100000, 20000, 5, 50000, shock_growth_pp=5, shock_revenue_pct=100)
-        self.assertEqual({s["name"] for s in ok} >= {"growth_down_5pp", "revenue_down_100pct"}, True)
+            rw.scenarios(
+                100000, 20000, 5, 50000, shock_growth_pp=105
+            )  # 5 - 105 <= -100
+        ok = rw.scenarios(
+            100000, 20000, 5, 50000, shock_growth_pp=5, shock_revenue_pct=100
+        )
+        self.assertEqual(
+            {s["name"] for s in ok} >= {"growth_down_5pp", "revenue_down_100pct"}, True
+        )
 
     def test_input_validation(self):
         cases = [
-            dict(cash=-1, revenue=100, growth_pct=5, expenses=50), dict(cash=100, revenue=-1, growth_pct=5, expenses=50),
-            dict(cash=100, revenue=100, growth_pct=5, expenses=-1), dict(cash=100, revenue=100, growth_pct=-100, expenses=50),
-            dict(cash=100, revenue=100, growth_pct=5, expenses=50, financing=-1), dict(cash=float("nan"), revenue=1, growth_pct=0, expenses=1),
-            dict(cash=100, revenue=float("inf"), growth_pct=0, expenses=1), dict(cash=100, revenue=1, growth_pct=0, expenses=1, months=0),
-            dict(cash=100, revenue=1, growth_pct=0, expenses=1, months=1201), dict(cash=100, revenue=1, growth_pct=0, expenses=1, months=1.5),
+            dict(cash=-1, revenue=100, growth_pct=5, expenses=50),
+            dict(cash=100, revenue=-1, growth_pct=5, expenses=50),
+            dict(cash=100, revenue=100, growth_pct=5, expenses=-1),
+            dict(cash=100, revenue=100, growth_pct=-100, expenses=50),
+            dict(cash=100, revenue=100, growth_pct=5, expenses=50, financing=-1),
+            dict(cash=float("nan"), revenue=1, growth_pct=0, expenses=1),
+            dict(cash=100, revenue=float("inf"), growth_pct=0, expenses=1),
+            dict(cash=100, revenue=1, growth_pct=0, expenses=1, months=0),
+            dict(cash=100, revenue=1, growth_pct=0, expenses=1, months=1201),
+            dict(cash=100, revenue=1, growth_pct=0, expenses=1, months=1.5),
             dict(cash=100, revenue=1, growth_pct=0, expenses=1, months=True),
         ]
         for kwargs in cases:
@@ -180,16 +230,38 @@ class RunwayCalcTest(unittest.TestCase):
         self.assertEqual(r["version"], "0.1.0")
         self.assertEqual(len(r["assumptions"]), 6)
         self.assertIn("不是财务", r["disclaimer"])
-        for key in ("initial_cash", "runway_months", "breakeven_month", "static_runway_months", "first_month_net_burn",
-                    "max_cumulative_deficit_before_breakeven", "additional_cash_needed_to_reach_breakeven", "cash_at_horizon"):
+        for key in (
+            "initial_cash",
+            "runway_months",
+            "breakeven_month",
+            "static_runway_months",
+            "first_month_net_burn",
+            "max_cumulative_deficit_before_breakeven",
+            "additional_cash_needed_to_reach_breakeven",
+            "cash_at_horizon",
+        ):
             self.assertIn(key, r["base"])
         self.assertEqual(r["base"]["runway_months"], 3.49)
         for s in r["scenarios"]:
             self.assertEqual(round(s["runway_months"] or 0, 2), s["runway_months"] or 0)
-        self.assertEqual(json.dumps(r, sort_keys=True), json.dumps(rw.plan(100000, 20000, 5, 50000, months=24), sort_keys=True))
+        self.assertEqual(
+            json.dumps(r, sort_keys=True),
+            json.dumps(rw.plan(100000, 20000, 5, 50000, months=24), sort_keys=True),
+        )
 
     def test_cli_json_human_currency_and_growth_alias(self):
-        argv = ["--cash", "100000", "--revenue", "20000", "--growth", "5", "--expenses", "50000", "--months", "24"]
+        argv = [
+            "--cash",
+            "100000",
+            "--revenue",
+            "20000",
+            "--growth",
+            "5",
+            "--expenses",
+            "50000",
+            "--months",
+            "24",
+        ]
         code, out, err = run_cli(argv + ["--json"])
         self.assertEqual(code, 0, err)
         data = json.loads(out)
@@ -198,22 +270,81 @@ class RunwayCalcTest(unittest.TestCase):
         self.assertEqual(data["base"]["breakeven_month"], 20)
         self.assertEqual(len(data["scenarios"]), 5)
         code2, out2, _ = run_cli(
-            ["--cash", "100000", "--revenue", "20000", "--growth-pct", "5", "--expenses", "50000", "--months", "24", "--currency", "€"])
+            [
+                "--cash",
+                "100000",
+                "--revenue",
+                "20000",
+                "--growth-pct",
+                "5",
+                "--expenses",
+                "50000",
+                "--months",
+                "24",
+                "--currency",
+                "€",
+            ]
+        )
         self.assertEqual(code2, 0)
         self.assertIn("€", out2)
         self.assertIn("情景敏感性", out2)
         self.assertIn("非财务建议", out2)
-        self.assertEqual(data["base"]["runway_months"], json.loads(run_cli(argv + ["--json"])[1])["base"]["runway_months"])
+        self.assertEqual(
+            data["base"]["runway_months"],
+            json.loads(run_cli(argv + ["--json"])[1])["base"]["runway_months"],
+        )
 
     def test_cli_invalid_inputs_return_2(self):
         cases = [
             ["--cash", "-1", "--revenue", "100", "--expenses", "50"],
             ["--cash", "100", "--revenue", "-1", "--expenses", "50"],
             ["--cash", "100", "--revenue", "100", "--expenses", "-1"],
-            ["--cash", "100", "--revenue", "100", "--growth-pct", "-100", "--expenses", "50"],
-            ["--cash", "100", "--revenue", "100", "--growth-pct", "0", "--expenses", "50", "--months", "0"],
-            ["--cash", "100", "--revenue", "100", "--growth-pct", "0", "--expenses", "50", "--shock-growth-pp", "-1"],
-            ["--cash", "100", "--revenue", "100", "--growth-pct", "5", "--expenses", "50", "--shock-growth-pp", "105"],
+            [
+                "--cash",
+                "100",
+                "--revenue",
+                "100",
+                "--growth-pct",
+                "-100",
+                "--expenses",
+                "50",
+            ],
+            [
+                "--cash",
+                "100",
+                "--revenue",
+                "100",
+                "--growth-pct",
+                "0",
+                "--expenses",
+                "50",
+                "--months",
+                "0",
+            ],
+            [
+                "--cash",
+                "100",
+                "--revenue",
+                "100",
+                "--growth-pct",
+                "0",
+                "--expenses",
+                "50",
+                "--shock-growth-pp",
+                "-1",
+            ],
+            [
+                "--cash",
+                "100",
+                "--revenue",
+                "100",
+                "--growth-pct",
+                "5",
+                "--expenses",
+                "50",
+                "--shock-growth-pp",
+                "105",
+            ],
         ]
         for argv in cases:
             code, out, err = run_cli(argv)
